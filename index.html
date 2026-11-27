@@ -219,6 +219,71 @@ svg{display:block}
 .tt li.now .tm,.tt li.now .nm span,.tt li.now .nm{color:#fff}
 .tt li.done{opacity:.5}
 @media (max-width:900px){.tt li{grid-template-columns:1fr auto}.tt .tm{grid-column:1/-1}}
+/* 노트북·태블릿: 화면 높이에 딱 맞게 고정 (페이지 스크롤 없음, 자리표가 남은 높이에 맞춰 줄어듦) */
+@media (min-width:901px){
+  html,body{height:100%;overflow:hidden}
+  .app{height:100vh;height:100dvh;min-height:0}
+  .main,.cal{flex:1 1 0;min-height:0}
+  .main > .card{display:flex;flex-direction:column;min-height:0}
+  .room{flex:1;min-height:0}
+  .seatwrap{display:flex;flex-direction:column}
+  .seats{flex:1;grid-template-rows:repeat(7,minmax(0,1fr))}
+  .seat{height:auto;min-height:0}
+  .side{min-height:0}
+  .cal .card,.fill{overflow:auto;min-height:0}
+  .fill{flex:1 1 0}
+}
+/* 높이가 낮은 화면(노트북)은 전체를 조금 작게 */
+@media (min-width:901px) and (max-height:900px){
+  body{font-size:18px}
+  .app{padding:12px 20px 14px;gap:12px}
+  .logo{width:40px;height:40px;border-radius:12px}
+  .iconbtn{width:44px;height:44px}
+  .chip{height:40px;font-size:15px}
+  .seg button{height:34px;font-size:15px}
+  .hero{padding:14px 22px;border-radius:20px}
+  .stepper{margin-bottom:2px}
+  .step{font-size:15px;padding:5px 14px 5px 5px}
+  .step .n{width:26px;height:26px;font-size:13px}
+  .hero h1{font-size:26px}
+  .hero p{font-size:16px;margin-top:0}
+  .clock b{font-size:34px}
+  .clock small{font-size:13px}
+  .bar{height:9px;margin-top:6px}
+  .facts{margin-top:6px}
+  .card{padding:14px 18px}
+  .card-h{margin-bottom:8px}
+  .card-h h2{font-size:19px}
+  .board{height:26px;margin-bottom:10px;font-size:13px}
+  .seatwrap{padding:10px}
+  .seats{gap:6px 12px}
+  .seat{font-size:16px;border-radius:10px}
+  .sensor{width:24px;height:24px;font-size:12px;border-radius:7px}
+  .hall{width:44px;font-size:14px}
+  .legend{margin-top:10px}
+  .tag{height:28px;font-size:14px;padding:0 11px}
+  .side-in{gap:12px}
+  .todo{padding:12px 16px}
+  .todo .ic{width:38px;height:38px}
+  .todo span{font-size:18px}
+  .item{padding:10px 12px;gap:10px}
+  .item .ic{width:36px;height:36px}
+  .item .tx b{font-size:17px}
+  .item .tx span{font-size:14px}
+  .item .when{width:48px;font-size:15px}
+  .btn{height:58px;font-size:20px}
+  .tt li{padding:9px 16px}
+  .tt .nm{font-size:18px}
+  .tt .tm{font-size:16px}
+}
+/* 아주 낮은 화면(1366×768 등): 설명 줄을 숨겨 자리표에 공간 양보 (센서 상태는 위 칩에 그대로) */
+@media (min-width:901px) and (max-height:800px){
+  .hero p,.facts,.card-h small{display:none}
+  .hero{padding:10px 20px}
+  .stepper{margin-bottom:0}
+  .legend{margin-top:6px}
+  .seats{gap:5px 12px}
+}
 .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-size:18px;font-weight:700;opacity:0;transition:.3s;z-index:40;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 
@@ -332,7 +397,7 @@ svg{display:block}
       <div><h1 id="ttTitle">수능 시간표</h1><p id="ttDesc">매년 거의 같아요. 쉬는 시간에만 자리를 확인해요.</p></div>
       <div class="clock"><small>지금 시각</small><b id="ttClock">--:--</b></div>
     </section>
-    <section class="card">
+    <section class="card fill">
       <div class="card-h"><h2>시험 당일 순서</h2><small>2027학년도 기준</small></div>
       <ul class="tt" id="tt"></ul>
     </section>
