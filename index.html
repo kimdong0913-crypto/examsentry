@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ExamSentry 감독관</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable.min.css">
+<style>
+/* 공공 블루: 살짝 푸른 흰 바탕 + 파랑 포인트 + 남색 글자, 경고는 빨강/주황 */
+:root{
+  --canvas:#EEF2F8;
+  --bg:#F7F9FC;
+  --card:#fff;
+  --ink:#141B2D;
+  --muted:#5B6577;
+  --line:#E2E7F0;
+  --soft:#F1F4F9;
+  --primary:#2F5BEA;
+  --primary-soft:#EAF0FE;
+  --primary-deep:#1D3FB8;
+  --red:oklch(0.637 0.208 25.331);
+  --red-soft:oklch(0.971 0.013 17.38);
+  --red-deep:oklch(0.444 0.177 26.899);
+  --amber:oklch(0.769 0.165 70.08);
+  --amber-soft:oklch(0.987 0.022 95.277);
+  --amber-deep:oklch(0.473 0.137 46.201);
+  --green:oklch(0.696 0.149 162.48);
+  --green-soft:oklch(0.979 0.021 166.113);
+  --green-deep:oklch(0.432 0.095 166.913);
+  --r:20px;
+  --shadow:0 1px 2px rgba(20,30,60,.04),0 8px 24px rgba(20,30,60,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  background:var(--canvas);color:var(--ink);font-size:20px;line-height:1.55;letter-spacing:-.01em;min-height:100vh}
+body.big{font-size:23px}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:disabled{cursor:default}
+svg{display:block}
+.app{max-width:1280px;margin:0 auto;padding:20px 24px 28px;display:flex;flex-direction:column;gap:18px;min-height:100vh}
+.hide{display:none!important}
+
+/* 상단 바 */
+.top{display:flex;align-items:center;gap:14px}
+.logo{width:48px;height:48px;border-radius:14px;background:var(--primary);display:grid;place-items:center;color:#fff;flex:none}
+.brand b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.brand span{display:block;font-size:15px;color:var(--muted);font-weight:600;line-height:1.2}
+.top .sp{flex:1}
+.seg{display:flex;background:var(--card);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.seg button{height:40px;padding:0 18px;border-radius:999px;font-size:16px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--ink);color:#fff}
+.seg button:disabled{opacity:.4}
+.chip{display:inline-flex;align-items:center;gap:8px;height:48px;padding:0 16px;border-radius:999px;background:var(--card);box-shadow:var(--shadow);font-size:16px;font-weight:700}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--green);flex:none}
+.dot.bad{background:var(--red)}
+.iconbtn{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--muted)}
+
+/* 단계 카드 */
+.hero{background:var(--card);border-radius:24px;box-shadow:var(--shadow);padding:22px 28px;display:grid;grid-template-columns:1fr auto;gap:6px 28px;align-items:center}
+.stepper{grid-column:1/-1;display:flex;gap:8px;margin-bottom:6px;align-items:center}
+.step{display:flex;align-items:center;gap:10px;padding:7px 16px 7px 7px;border-radius:999px;background:var(--soft);color:var(--muted);font-weight:700;font-size:17px}
+.step .n{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;font-size:15px;font-weight:800;box-shadow:inset 0 0 0 1.5px var(--line)}
+.step.on{background:var(--primary-soft);color:var(--primary-deep)}
+.step.on .n{background:var(--primary);color:#fff;box-shadow:none}
+.step.done{color:var(--primary-deep)}
+.step.done .n{background:var(--primary-soft);box-shadow:none}
+.stepper .arrow{color:var(--line);font-weight:800}
+.hero h1{font-size:34px;line-height:1.25;font-weight:800;letter-spacing:-.03em}
+.hero p{color:var(--muted);font-size:19px;margin-top:4px}
+.clock{text-align:right}
+.clock small{display:block;color:var(--muted);font-size:15px;font-weight:700}
+.clock b{font-size:46px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.bar{grid-column:1/-1;height:12px;border-radius:999px;background:var(--soft);overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;width:0;background:var(--primary);border-radius:999px;transition:width .6s ease}
+.facts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+
+/* 본문 */
+.main{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;flex:1}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--shadow);padding:22px 24px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.card-h h2{font-size:22px;font-weight:800;letter-spacing:-.02em}
+.card-h small{font-size:16px;color:var(--muted);font-weight:600}
+
+/* 자리표 */
+.board{height:34px;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;font-size:15px;font-weight:700;letter-spacing:.3em;margin:0 66px 18px 0}
+.room{display:flex;gap:12px}
+.seatwrap{flex:1;position:relative;padding:14px}
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 14px}
+.seat{--heat:0;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;
+  color:var(--muted);font-variant-numeric:tabular-nums;transition:background .4s,color .3s,box-shadow .3s;
+  background:color-mix(in oklch,var(--primary) calc(var(--heat)*38%),var(--soft))}
+.seat.mid{box-shadow:inset 0 0 0 1.5px var(--line)}
+.seat.watch{background:var(--amber-soft);color:var(--amber-deep);box-shadow:inset 0 0 0 2px var(--amber)}
+.seat.check{background:var(--red-soft);color:var(--red-deep);box-shadow:inset 0 0 0 2.5px var(--red)}
+.break .seat.check{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{background:#fff}}
+.sensor{position:absolute;width:30px;height:30px;border-radius:9px;background:var(--ink);color:#fff;font-size:14px;font-weight:800;display:grid;place-items:center}
+.sensor::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px #fff}
+.sensor.bad{background:var(--red)}
+.sensor.bad::after{background:var(--red)}
+.sA{top:-6px;left:-6px}.sB{top:-6px;right:-6px}.sC{bottom:-6px;left:-6px}.sD{bottom:-6px;right:-6px}
+.hall{width:54px;border-radius:12px;background:repeating-linear-gradient(180deg,var(--soft) 0 14px,#fff 14px 22px);display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;color:var(--muted);font-weight:700;font-size:16px;letter-spacing:.5em;box-shadow:inset 3px 0 0 var(--ink)}
+.legend{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.heatkey{display:inline-flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);font-weight:600;margin-left:auto}
+.heatkey i{width:72px;height:12px;border-radius:999px;background:linear-gradient(90deg,var(--soft),color-mix(in oklch,var(--primary) 38%,var(--soft)))}
+
+/* 태그 (알약) */
+.tag{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:999px;font-size:16px;font-weight:700;white-space:nowrap}
+.tag::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor}
+.t-check{background:var(--red-soft);color:var(--red-deep);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--red) 40%,transparent)}
+.t-watch{background:var(--amber-soft);color:var(--amber-deep);box-shadow:inset 0 0 0 1px color-mix(in oklch,var(--amber) 45%,transparent)}
+.t-ok{background:var(--soft);color:var(--muted)}
+.t-kind,.t-info{background:var(--primary-soft);color:var(--primary-deep)}
+.t-kind::before{display:none}
+.t-good{background:var(--green-soft);color:var(--green-deep)}
+.t-bad{background:var(--red-soft);color:var(--red-deep)}
+
+/* 오른쪽 */
+.side{display:flex;flex-direction:column;gap:18px}
+.todo{display:flex;gap:14px;align-items:center;background:var(--primary);color:#fff;border-radius:var(--r);padding:20px 22px;box-shadow:0 8px 20px rgba(47,91,234,.25)}
+.todo .ic{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;display:grid;place-items:center;flex:none}
+.todo b{display:block;font-size:16px;font-weight:700;opacity:.85}
+.todo span{display:block;font-size:21px;font-weight:800;letter-spacing:-.02em;margin-top:2px}
+.list{list-style:none;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);animation:rise .35s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(6px)}}
+.item .ic{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none}
+.item.check .ic{background:var(--red-soft);color:var(--red)}
+.item.watch .ic{background:var(--amber-soft);color:var(--amber-deep)}
+.item .tx{flex:1;min-width:0}
+.item .tx b{display:block;font-size:20px;font-weight:800;letter-spacing:-.02em}
+.item .tx span{display:block;font-size:16px;color:var(--muted)}
+.item .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.item .when{flex:none;width:58px;text-align:center;font-size:17px;font-weight:800;color:var(--muted);font-variant-numeric:tabular-nums}
+.item.ok .ic,.item.info .ic{background:var(--soft);color:var(--muted)}
+.item.info .ic{background:var(--primary-soft);color:var(--primary)}
+.item.ok .tx b,.item.info .tx b{font-weight:700}
+.item.old{opacity:.62}
+.summary{display:flex;gap:8px;flex-wrap:wrap;margin:-4px 0 14px}
+/* 줄 높이는 교실 지도 카드가 정하고, 기록은 남은 칸 안에서만 스크롤 */
+.side{position:relative;min-height:420px}
+.side-in{position:absolute;inset:0;display:flex;flex-direction:column;gap:18px}
+.logcard{display:flex;flex-direction:column;flex:1 1 0px;min-height:0}
+.logbox{flex:1 1 0px;min-height:0;overflow-y:auto;padding-right:4px}
+@media (max-width:900px){.side{min-height:0}.side-in{position:static}.logbox{max-height:420px;flex:none}}
+.quiet{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:14px;background:var(--soft);color:var(--muted);font-size:17px;font-weight:600;width:100%;text-align:left}
+.quiet b{color:var(--ink)}
+.quiet .chev{margin-left:auto;transition:transform .2s}
+.quiet.open .chev{transform:rotate(180deg)}
+.qlist{list-style:none;display:flex;flex-direction:column;gap:6px;padding:4px 4px 0}
+.qlist li{display:flex;justify-content:space-between;font-size:17px;color:var(--muted);padding:6px 12px}
+.empty{padding:26px 10px;text-align:center;color:var(--muted);font-size:18px}
+.empty .ic{width:56px;height:56px;border-radius:50%;background:var(--green-soft);color:var(--green-deep);display:grid;place-items:center;margin:0 auto 10px}
+
+/* 하단 버튼 */
+.btn{height:72px;border-radius:18px;font-size:23px;font-weight:800;letter-spacing:-.02em;display:flex;align-items:center;justify-content:center;gap:10px;transition:transform .1s}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn-main{width:100%;background:var(--primary);color:#fff;box-shadow:0 8px 20px color-mix(in oklch,var(--primary) 35%,transparent)}
+.btn-main:disabled{background:var(--soft);color:var(--muted);box-shadow:none}
+.btn small{font-size:17px;font-weight:600;opacity:.85}
+.btn-line{height:60px;border-radius:16px;font-size:19px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);flex:1}
+.btn-line:disabled{opacity:.4}
+
+/* 보정 탭 */
+.cal{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
+.cal .num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-size:16px;font-weight:800;margin-right:10px}
+.cal h2{display:flex;align-items:center}
+.cal .help{color:var(--muted);font-size:17px;margin:-6px 0 14px}
+.pick{list-style:none;display:flex;flex-direction:column;gap:8px}
+.pick button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700;text-align:left}
+.pick button.on{background:var(--primary-soft);box-shadow:inset 0 0 0 2px var(--primary);color:var(--primary-deep)}
+.pick .rssi{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.zones button{height:58px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700}
+.zones button.on{background:var(--ink);color:#fff;box-shadow:none}
+.zones button:disabled{opacity:.4}
+.rec{display:flex;gap:8px;margin-bottom:12px}
+.rec .btn{flex:1;height:60px;font-size:20px}
+.rec .stop{background:var(--red);color:#fff;box-shadow:none}
+.recnow{text-align:center;font-size:18px;color:var(--red-deep);font-weight:700;margin-bottom:10px}
+.points{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:34px}
+.calfoot{display:flex;gap:8px}
+
+/* 시트 */
+.dim{position:fixed;inset:0;background:rgba(20,28,50,.38);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:24px;z-index:30}
+.dim.show{display:flex}
+.sheet{background:var(--card);border-radius:28px;padding:34px 40px 28px;width:min(620px,100%);box-shadow:0 24px 60px rgba(20,28,50,.25);animation:rise .3s cubic-bezier(.2,.8,.2,1) both;text-align:center}
+.sheet .bigic{width:76px;height:76px;border-radius:50%;background:var(--red-soft);color:var(--red);display:grid;place-items:center;margin:0 auto 16px}
+.sheet .kicker{font-size:17px;font-weight:800;color:var(--red-deep)}
+.sheet h2{font-size:36px;line-height:1.3;font-weight:800;letter-spacing:-.03em;margin:8px 0 12px}
+.sheet h2 em{font-style:normal;color:var(--red-deep)}
+.sheet p{color:var(--muted);font-size:19px}
+.seatchips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0 8px}
+.seatchips span{min-width:54px;height:46px;padding:0 12px;border-radius:12px;background:var(--red-soft);color:var(--red-deep);font-size:21px;font-weight:800;display:grid;place-items:center;box-shadow:inset 0 0 0 2px var(--red)}
+.sheet .btn{margin-top:20px}
+.note{font-size:15px;color:var(--muted);margin-top:14px}
+.saved{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 14px;border-radius:999px;background:var(--green-soft);color:var(--green-deep);font-size:16px;font-weight:700}
+.set{text-align:left}
+.set h3{font-size:24px;font-weight:800;margin-bottom:8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 0;border-bottom:1px solid var(--line);font-size:19px;font-weight:600}
+.row small{display:block;font-size:15px;color:var(--muted);font-weight:500}
+.sw{width:56px;height:32px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s}
+.sw.on{background:var(--primary)}
+.sw.on::after{transform:translateX(24px)}
+.btn-ghost{width:100%;height:60px;border-radius:16px;margin-top:18px;font-size:19px;font-weight:700;color:var(--red-deep);background:var(--red-soft)}
+.btn-ghost.arm{background:var(--red);color:#fff}
+/* 시간표 */
+.tt{list-style:none;display:flex;flex-direction:column;gap:8px}
+.tt li{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
+.tt .tm{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
+.tt .nm{font-size:21px;font-weight:800;letter-spacing:-.02em}
+.tt .nm span{font-size:16px;font-weight:600;color:var(--muted);margin-left:8px}
+.tt li.sub{padding:8px 18px 8px 34px;background:transparent;box-shadow:none}
+.tt li.sub .nm{font-size:18px;font-weight:600;color:var(--muted)}
+.tt li.rest{background:var(--green-soft);box-shadow:none}
+.tt li.now{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(47,91,234,.25)}
+.tt li.now .tm,.tt li.now .nm span,.tt li.now .nm{color:#fff}
+.tt li.done{opacity:.5}
+@media (max-width:900px){.tt li{grid-template-columns:1fr auto}.tt .tm{grid-column:1/-1}}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:14px 22px;border-radius:999px;font-size:18px;font-weight:700;opacity:0;transition:.3s;z-index:40;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%)}
+
+@media (max-width:900px){
+  .main,.cal{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr}
+  .clock{text-align:left}
+  .stepper .arrow{display:none}
+  .stepper{flex-wrap:wrap}
+  .chip{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="logo" aria-hidden="true">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 9.5C8 19.3 5 15.5 5 11V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+    </div>
+    <div class="brand"><b>ExamSentry</b><span>감독관 · 모형 시험실</span></div>
+    <div class="sp"></div>
+    <div class="seg" role="tablist">
+      <button class="on" id="tabWatch">감독</button>
+      <button id="tabCal">보정</button>
+      <button id="tabTime">시간표</button>
+    </div>
+    <div class="chip" id="sensorChip"><span class="dot"></span><span id="sensorTxt">센서 4대 정상</span></div>
+    <button class="iconbtn" id="gear" aria-label="설정">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  </header>
+
+  <!-- ───── 감독 탭 ───── -->
+  <div id="watchView" style="display:contents">
+    <section class="hero">
+      <div class="stepper" id="stepper"></div>
+      <div><h1 id="title"></h1><p id="desc"></p></div>
+      <div class="clock"><small id="clockLabel"></small><b id="clock"></b></div>
+      <div class="bar"><i id="bar"></i></div>
+      <div class="facts" id="facts"></div>
+    </section>
+
+    <div class="main">
+      <section class="card">
+        <div class="card-h"><h2>교실 자리표</h2><small>숫자 = 책상 번호</small></div>
+        <div class="board">칠판</div>
+        <div class="room">
+          <div class="seatwrap">
+            <div class="seats" id="seats"></div>
+            <div class="sensor sA" id="sA">A</div><div class="sensor sB" id="sB">B</div>
+            <div class="sensor sC" id="sC">C</div><div class="sensor sD" id="sD">D</div>
+          </div>
+          <div class="hall">복도</div>
+        </div>
+        <div class="legend">
+          <span class="tag t-check">확인 필요</span>
+          <span class="tag t-watch">지켜보는 중</span>
+          <span class="heatkey">신호 쌓인 시간 <i></i> 길게</span>
+        </div>
+      </section>
+
+      <div class="side"><div class="side-in">
+        <div class="todo">
+          <div class="ic"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg></div>
+          <div><b>지금 할 일</b><span id="todo"></span></div>
+        </div>
+        <section class="card logcard">
+          <div class="card-h"><h2>시간별 기록</h2></div>
+          <div class="summary" id="summary"></div>
+          <div class="logbox"><ul class="list" id="list"></ul></div>
+        </section>
+      </div></div>
+    </div>
+
+    <button class="btn btn-main" id="next"></button>
+  </div>
+
+  <!-- ───── 보정 탭 ───── -->
+  <div id="calView" class="hide" style="display:contents">
+    <section class="hero">
+      <div><h1>신호 지도 보충하기</h1><p>대회장에 오면 시험 전에 먼저 해요. 비콘을 자리에 놓고 기록해요.</p></div>
+      <div class="clock"><small>기록한 자리</small><b id="calCount">0</b></div>
+    </section>
+    <div class="cal">
+      <section class="card">
+        <h2 class="card-h" style="justify-content:flex-start"><span class="num">1</span>비콘 신호 고르기</h2>
+        <p class="help">가장 센 신호(보통 맨 위)가 비콘이에요. 한 번 고르면 계속 써요.</p>
+        <ul class="pick" id="pick"></ul>
+      </section>
+      <section class="card">
+        <h2 class="card-h" style="justify-content:flex-start"><span class="num">2</span>구역 고르고 기록</h2>
+        <p class="help">구역을 누르고 [기록 시작] → 손을 떼고 6초 이상 → [기록 끝]</p>
+        <div class="zones" id="zones"></div>
+        <div class="recnow hide" id="recnow"></div>
+        <div class="rec"><button class="btn btn-main" id="recStart">기록 시작</button><button class="btn stop hide" id="recStop">기록 끝</button></div>
+        <ul class="points" id="points"></ul>
+        <div class="calfoot">
+          <button class="btn-line" id="undo">마지막 지우기</button>
+          <button class="btn-line" id="apply" style="background:var(--ink);color:#fff;box-shadow:none">지도에 반영</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- 시간표 (app 안으로 옮김) -->
+<template id="timeTpl">
+  <div id="timeView" class="hide" style="display:contents">
+    <section class="hero">
+      <div><h1 id="ttTitle">수능 시간표</h1><p id="ttDesc">매년 거의 같아요. 쉬는 시간에만 자리를 확인해요.</p></div>
+      <div class="clock"><small>지금 시각</small><b id="ttClock">--:--</b></div>
+    </section>
+    <section class="card">
+      <div class="card-h"><h2>시험 당일 순서</h2><small>2027학년도 기준</small></div>
+      <ul class="tt" id="tt"></ul>
+    </section>
+  </div>
+</template>
+
+<!-- 쉬는 시간 -->
+<div class="dim" id="breakDim">
+  <div class="sheet">
+    <div class="bigic"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg></div>
+    <div class="kicker">쉬는 시간이에요</div>
+    <h2><span id="bZone"></span> 자리 <em>근처</em>를<br>확인해 보세요</h2>
+    <div class="seatchips" id="chips"></div>
+    <p id="breakDesc"></p>
+    <button class="btn btn-main" id="okBreak">확인했어요</button>
+    <div class="note">정확한 책상이 아니라 구역을 알려 드려요. 최종 판단은 감독관이 해요.</div>
+  </div>
+</div>
+
+<!-- 설정 -->
+<div class="dim" id="setDim">
+  <div class="sheet set">
+    <h3>설정</h3>
+    <div class="row"><span>큰 글자</span><button class="sw" id="swBig" aria-label="큰 글자"></button></div>
+    <div class="row"><span>쉬는 시간 알림 소리</span><button class="sw on" id="swSound" aria-label="알림 소리"></button></div>
+    <div class="row"><span>센서 D 끊김 연습<small>센서가 하나 꺼졌을 때 화면을 미리 봐요</small></span><button class="sw" id="swDead" aria-label="센서 D 끊김"></button></div>
+    <button class="btn-ghost" id="reset">처음부터 다시 하기</button>
+    <button class="btn btn-main" id="closeSet" style="margin-top:12px">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ───── 설정값 (가짜 데이터 시연) ─────
+   실제 60초 = 시험 50분. 높음 15분 / 관찰 3분 (config.py 와 같은 기준) */
+const EXAM_S = 60, EXAM_MIN = 50, PREP_S = 10;
+const WATCH_MIN = 3, HIGH_MIN = 15;
+const toMin = s => Math.round(s * EXAM_MIN / EXAM_S);
+const $ = id => document.getElementById(id);
+
+/* 시험실 28자리: 4열 × 7줄. 책 읽듯이 왼쪽 위부터 1 2 3 4 / 5 6 7 8 … 맨 뒤 오른쪽 28 */
+const ZONES = {
+  '앞왼쪽':   [1, 2, 5, 6, 9, 10],
+  '앞오른쪽': [3, 4, 7, 8, 11, 12],
+  '가운데':   [13, 14, 15, 16],
+  '뒤왼쪽':   [17, 18, 21, 22, 25, 26],
+  '뒤오른쪽': [19, 20, 23, 24, 27, 28],
+};
+const seats = {};
+for (let r = 0; r < 7; r++) for (let c = 0; c < 4; c++) {
+  const n = r * 4 + c + 1, d = document.createElement('div');
+  d.textContent = n; seats[n] = d; $('seats').appendChild(d);
+}
+
+/* 원래 있던 신호 (기준선) */
+const BASELINE = [{ name: '감독관 태블릿', kind: 'Wi-Fi' }, { name: '시연용 핫스팟', kind: 'Wi-Fi' }];
+
+/* 시험 중 신호 (t = 시험 시작 후 실제 초). ratio = 교실 안 비율 */
+const SCRIPT = [
+  { id: 1, kind: 'Wi-Fi',   zone: '뒤오른쪽', from: 6,  to: Infinity, ratio: .96 },   // 숨긴 카메라
+  { id: 2, kind: '블루투스', zone: '앞오른쪽', from: 10, to: Infinity, ratio: .40 },   // 복도 쪽 벽 앞 이어폰
+  { id: 3, kind: '블루투스', zone: '복도',     from: 20, to: 27,       ratio: 0 },     // 복도 통행
+  { id: 4, kind: '블루투스', zone: '앞왼쪽',   from: 32, to: 34,       ratio: 1 },     // 잠깐 켜짐
+];
+
+let stage = 0, prep = 0, t = 0, timer = null, deadD = false, saved = false;
+
+function judge(s) {
+  const min = toMin(Math.min(t, s.to) - s.from);
+  const inside = Math.round(min * s.ratio);
+  const live = t < s.to;
+  let state = 'ok', why = '', where = s.zone + ' 근처';
+  if (s.ratio < .25) { why = '복도를 지나감'; where = '교실 밖 (복도)'; }
+  else if (s.ratio < .5) { state = min >= HIGH_MIN ? 'watch' : 'ok'; why = '벽 근처'; }   // 교실 안/복도 반반
+  else if (inside >= HIGH_MIN) state = 'check';
+  else if (live && inside >= WATCH_MIN) state = 'watch';
+  else why = live ? '방금 잡힘' : '짧은 신호';
+  return { ...s, min, inside, live, state, why, where };
+}
+const signals = () => SCRIPT.filter(s => t >= s.from).map(judge);
+
+const STEPS = ['시험 전 준비', '시험 중', '쉬는 시간'];
+const LABEL = { check: '확인 필요', watch: '지켜보는 중', ok: '괜찮음' };
+const ICON = {
+  check: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>',
+  watch: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  ok: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>',
+};
+const chev = '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';
+const mmss = s => String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+
+function renderSensors() {
+  ['A', 'B', 'C', 'D'].forEach(k => $('s' + k).classList.toggle('bad', k === 'D' && deadD));
+  $('sensorChip').querySelector('.dot').classList.toggle('bad', deadD);
+  $('sensorTxt').textContent = deadD ? '센서 D 응답 없음' : '센서 4대 정상';
+}
+
+function render() {
+  renderSensors();
+  $('stepper').innerHTML = STEPS.map((n, i) =>
+    `<div class="step ${i === stage ? 'on' : i < stage ? 'done' : ''}"><span class="n">${i < stage ? '✓' : i + 1}</span>${n}</div>`
+  ).join('<span class="arrow">›</span>');
+
+  const sig = signals();
+  const hot = sig.filter(s => s.state === 'check');
+  const prepLeft = Math.max(0, PREP_S - prep);
+  const okSensors = deadD ? 3 : 4;
+  const sensorTag = `<span class="tag ${deadD ? 't-bad' : 't-good'}">센서 ${okSensors}/4 정상</span>`;
+
+  if (stage === 0) {
+    $('title').textContent = prepLeft ? '시험 전 준비 중이에요' : '준비가 끝났어요';
+    $('desc').textContent = prepLeft ? '원래 있던 신호를 기억하고 있어요. 숨길 기기는 아직 켜지 마세요.' : '학생이 앉으면 시험을 시작하세요.';
+    $('todo').textContent = prepLeft ? `${prepLeft}초만 기다려 주세요.` : '아래 [시험 시작]을 누르세요.';
+    $('clockLabel').textContent = '준비'; $('clock').textContent = mmss(prep);
+    $('bar').style.width = (prep / PREP_S * 100) + '%';
+    const seen = BASELINE.slice(0, Math.min(BASELINE.length, Math.ceil(prep / 3)));
+    $('facts').innerHTML = `<span class="tag t-info">원래 있던 신호 ${seen.length}개</span>${sensorTag}`
+      + (deadD ? '<span class="tag t-bad">센서 D 전원·케이블을 확인하세요</span>' : '');
+  } else if (stage === 1) {
+    $('title').textContent = '시험 중이에요';
+    $('desc').textContent = '시험 중에는 교실에 들어가지 않아요. 기록만 해요.';
+    $('todo').textContent = '화면만 지켜봐 주세요. 확인은 쉬는 시간에 해요.';
+    const left = Math.max(0, EXAM_MIN * 60 - Math.round(t * EXAM_MIN * 60 / EXAM_S));
+    $('clockLabel').textContent = '남은 시간'; $('clock').textContent = mmss(left);
+    $('bar').style.width = (t / EXAM_S * 100) + '%';
+    $('facts').innerHTML = `<span class="tag t-info">원래 있던 신호 ${BASELINE.length}개 제외</span>${sensorTag}`
+      + (deadD ? '<span class="tag t-bad">센서 3대로 계속 판정 중</span>' : '');
+  } else {
+    $('title').textContent = '쉬는 시간이에요';
+    $('desc').textContent = hot.length ? '빨간 자리 근처를 확인해 주세요.' : '확인할 곳이 없어요.';
+    $('todo').textContent = hot.length ? `${hot.map(h => h.zone).join(', ')} 자리 근처를 둘러보세요.` : '다음 시험을 준비하세요.';
+    $('clockLabel').textContent = '시험 끝'; $('clock').textContent = '00:00';
+    $('bar').style.width = '100%';
+    $('facts').innerHTML = saved ? '<span class="tag t-good">시험 기록을 저장했어요</span>' : '';
+  }
+  $('app').classList.toggle('break', stage === 2);
+  $('tabCal').disabled = stage !== 0;
+
+  // 자리표: 누적 열지도 + 상태
+  const heat = {};
+  sig.forEach(s => { if (ZONES[s.zone]) heat[s.zone] = (heat[s.zone] || 0) + s.inside; });
+  Object.entries(seats).forEach(([n, d]) => { d.className = 'seat'; d.style.setProperty('--heat', 0); });
+  ZONES['가운데'].forEach(n => seats[n].classList.add('mid'));
+  Object.entries(heat).forEach(([z, m]) => ZONES[z].forEach(n => seats[n].style.setProperty('--heat', Math.min(m / 30, 1).toFixed(2))));
+  sig.forEach(s => { if (s.state !== 'ok' && ZONES[s.zone]) ZONES[s.zone].forEach(n => seats[n].classList.add(s.state)); });
+
+  // 지금 상태 요약 (기록 목록은 일이 생길 때만 addLog 로 한 줄씩 추가)
+  const cnt = st => sig.filter(s => s.state === st).length;
+  $('summary').innerHTML = stage === 0 ? '' :
+    `<span class="tag t-check">확인 필요 ${cnt('check')}</span><span class="tag t-watch">지켜보는 중 ${cnt('watch')}</span><span class="tag t-ok">괜찮음 ${cnt('ok')}</span>`;
+  if (!$('list').children.length)
+    $('list').innerHTML = `<li class="empty" id="logEmpty"><div class="ic">${ICON.ok}</div>${stage === 0 ? '시험을 시작하면 여기에 기록돼요.' : '아직 잡힌 신호가 없어요.'}</li>`;
+
+  // 큰 버튼: 지금 할 일 하나만
+  const nb = $('next');
+  if (stage === 0) { nb.disabled = prepLeft > 0; nb.innerHTML = prepLeft ? `준비 중… <small>${prepLeft}초</small>` : '시험 시작'; }
+  else if (stage === 1) { nb.disabled = false; nb.innerHTML = '쉬는 시간으로 <small>(50분이 되면 자동)</small>'; }
+  else { nb.disabled = false; nb.innerHTML = '다음 시험 준비하기'; }
+}
+
+/* ───── 시간별 기록 ───── */
+let prev = {};
+const INFO_IC = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+function addLog(cls, text, sub, tag) {
+  const e = $('logEmpty'); if (e) e.remove();
+  [...$('list').children].forEach(li => li.classList.add('old'));      // 지난 기록은 흐리게
+  const li = document.createElement('li');
+  li.className = 'item ' + cls;
+  li.innerHTML = `<div class="when">${stage === 0 ? '준비' : toMin(t) + '분'}</div>
+    <div class="ic">${cls === 'info' ? INFO_IC : ICON[cls]}</div>
+    <div class="tx"><b>${text}</b>${sub ? `<span>${sub}</span>` : ''}</div>
+    ${tag ? `<div class="rt">${tag}</div>` : ''}`;
+  $('list').prepend(li);
+}
+function logChanges() {
+  signals().forEach(s => {
+    const p = prev[s.id], kind = `<span class="tag t-kind">${s.kind}</span>`;
+    if (!p) {
+      addLog('ok', s.zone === '복도' ? '복도에서 신호가 잡혔어요' : `${s.zone} 근처에서 신호가 잡혔어요`, `${s.id}번 신호`, kind);
+    } else if (p.state !== s.state && s.state !== 'ok') {
+      addLog(s.state, `${s.where} · ${LABEL[s.state]}`, `${s.id}번 신호 · 교실 안 ${s.inside}분${s.why ? ' · ' + s.why : ''}`, `<span class="tag t-${s.state}">${LABEL[s.state]}</span>`);
+    } else if (p.live && !s.live) {
+      addLog('ok', `${s.id}번 신호가 사라졌어요`, `${s.where} · ${s.why || s.min + '분 동안'}`, '<span class="tag t-ok">괜찮음</span>');
+    }
+    prev[s.id] = { state: s.state, live: s.live };
+  });
+}
+
+function stop() { clearInterval(timer); timer = null; }
+function startPrep() {
+  stop(); stage = 0; prep = 0; t = 0; saved = false; prev = {};
+  $('list').innerHTML = '';
+  timer = setInterval(() => {
+    prep++;
+    if (prep >= PREP_S) { stop(); addLog('info', '시험 전 준비 끝', `원래 있던 신호 ${BASELINE.length}개는 빼고 볼게요`); }
+    render();
+  }, 1000);
+  render();
+}
+function startExam() {
+  stop(); stage = 1; t = 0;
+  addLog('info', '시험 시작', '지금부터 새로 잡히는 신호만 기록해요');
+  timer = setInterval(() => { t++; logChanges(); if (t >= EXAM_S) toBreak(); else render(); }, 1000);
+  render();
+}
+function toBreak() {
+  stop(); stage = 2; saved = true;
+  const h = signals().filter(s => s.state === 'check');
+  addLog('info', '쉬는 시간', h.length ? `확인할 곳 ${h.length}곳 · 시험 기록 저장됨` : '확인할 곳 없음 · 시험 기록 저장됨');
+  render();
+  const hot = signals().filter(s => s.state === 'check');
+  if (!hot.length) return;
+  $('bZone').textContent = hot.map(h => h.zone).join(', ');
+  $('chips').innerHTML = hot.flatMap(h => ZONES[h.zone]).sort((a, b) => a - b).map(n => `<span>${n}</span>`).join('');
+  $('breakDesc').textContent = `${hot[0].kind} 신호가 교실 안에서 ${hot[0].inside}분 동안 잡혔어요.`;
+  $('breakDim').classList.add('show');
+  if ($('swSound').classList.contains('on')) beep();
+}
+function beep() {
+  try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain();
+    o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .25); } catch (e) {}
+}
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2200); }
+
+$('next').onclick = () => {
+  if (stage === 0 && prep >= PREP_S) startExam();
+  else if (stage === 1) toBreak();
+  else if (stage === 2) startPrep();
+};
+$('okBreak').onclick = () => $('breakDim').classList.remove('show');
+
+/* ───── 설정 ───── */
+let armT = null;
+$('gear').onclick = () => $('setDim').classList.add('show');
+$('closeSet').onclick = () => $('setDim').classList.remove('show');
+$('setDim').onclick = e => { if (e.target.id === 'setDim') $('setDim').classList.remove('show'); };
+$('swBig').onclick = e => { e.currentTarget.classList.toggle('on'); document.body.classList.toggle('big'); };
+$('swSound').onclick = e => e.currentTarget.classList.toggle('on');
+$('swDead').onclick = e => { e.currentTarget.classList.toggle('on'); deadD = !deadD; render(); };
+$('reset').onclick = () => {            // 실수 방지: 두 번 눌러야 동작
+  const b = $('reset');
+  if (!b.classList.contains('arm')) {
+    b.classList.add('arm'); b.textContent = '한 번 더 누르면 처음부터 다시 해요';
+    armT = setTimeout(() => { b.classList.remove('arm'); b.textContent = '처음부터 다시 하기'; }, 3000);
+    return;
+  }
+  clearTimeout(armT); b.classList.remove('arm'); b.textContent = '처음부터 다시 하기';
+  $('setDim').classList.remove('show'); $('breakDim').classList.remove('show'); showTab('watch'); startPrep();
+};
+
+/* ───── 보정 탭 (시험 전에만) ───── */
+const CAND = [
+  { id: 'b', name: '가장 센 신호', kind: '블루투스', rssi: -47 },
+  { id: 't', name: '감독관 태블릿', kind: 'Wi-Fi', rssi: -71 },
+  { id: 'h', name: '시연용 핫스팟', kind: 'Wi-Fi', rssi: -76 },
+];
+const CZONES = ['앞왼쪽', '앞오른쪽', '가운데', '뒤왼쪽', '뒤오른쪽', '복도'];
+let pickId = null, zone = null, recT = null, recS = 0, points = [];
+
+function renderCal() {
+  $('pick').innerHTML = CAND.map(c => `<li><button class="${pickId === c.id ? 'on' : ''}" data-id="${c.id}">${c.name}<span class="tag t-kind">${c.kind}</span><span class="rssi">${c.rssi} dBm</span></button></li>`).join('');
+  $('pick').querySelectorAll('button').forEach(b => b.onclick = () => { pickId = b.dataset.id; renderCal(); });
+  const rec = recT !== null;
+  $('zones').innerHTML = CZONES.map(z => `<button class="${zone === z ? 'on' : ''}" ${rec ? 'disabled' : ''}>${z}</button>`).join('');
+  $('zones').querySelectorAll('button').forEach((b, i) => b.onclick = () => { zone = CZONES[i]; renderCal(); });
+  $('recStart').classList.toggle('hide', rec);
+  $('recStart').disabled = !pickId || !zone;
+  $('recStart').textContent = !pickId ? '먼저 비콘을 고르세요' : !zone ? '구역을 고르세요' : `${zone} 기록 시작`;
+  $('recStop').classList.toggle('hide', !rec);
+  $('recStop').disabled = recS < 6;
+  $('recStop').textContent = recS < 6 ? `기록 중… ${6 - recS}초 더` : '기록 끝';
+  $('recnow').classList.toggle('hide', !rec);
+  $('recnow').textContent = `● ${zone} 기록 중 · ${recS}초 · 기기에서 손을 떼 주세요`;
+  $('points').innerHTML = points.length ? points.map(p => `<li class="tag t-info">${p.z} · ${p.s}초</li>`).join('') : '<li class="tag t-ok">아직 기록한 자리가 없어요</li>';
+  $('calCount').textContent = points.length;
+  $('undo').disabled = !points.length || rec;
+  $('apply').disabled = !points.length || rec;
+}
+$('recStart').onclick = () => { recS = 0; recT = setInterval(() => { recS++; renderCal(); }, 1000); renderCal(); };
+$('recStop').onclick = () => { clearInterval(recT); recT = null; points.push({ z: zone, s: recS }); renderCal(); };
+$('undo').onclick = () => { points.pop(); renderCal(); };
+$('apply').onclick = () => { toast(`신호 지도에 ${points.length}곳을 반영했어요`); points = []; renderCal(); };
+
+/* ───── 수능 시간표 (2027학년도 기준, 매년 거의 같음) ───── */
+$('app').appendChild($('timeTpl').content);
+const TT = [
+  { s: '08:10', e: '08:40', n: '입실 완료', d: '08:10까지 입실', k: 'prep' },
+  { s: '08:40', e: '10:00', n: '1교시 국어', d: '80분' },
+  { s: '10:00', e: '10:30', n: '쉬는 시간', k: 'rest' },
+  { s: '10:30', e: '12:10', n: '2교시 수학', d: '100분' },
+  { s: '12:10', e: '13:10', n: '점심시간', k: 'rest' },
+  { s: '13:10', e: '14:20', n: '3교시 영어', d: '70분' },
+  { s: '14:20', e: '14:50', n: '쉬는 시간', k: 'rest' },
+  { s: '14:50', e: '16:37', n: '4교시 한국사·탐구', d: '' },
+  { s: '14:50', e: '15:20', n: '한국사', d: '30분', k: 'sub' },
+  { s: '15:20', e: '15:35', n: '문제지 회수·탐구 문제지 배부', k: 'sub' },
+  { s: '15:35', e: '16:05', n: '탐구 1선택', d: '30분', k: 'sub' },
+  { s: '16:05', e: '16:07', n: '1선택 문제지 회수', k: 'sub' },
+  { s: '16:07', e: '16:37', n: '탐구 2선택', d: '30분', k: 'sub' },
+  { s: '16:37', e: '17:05', n: '쉬는 시간', k: 'rest' },
+  { s: '17:05', e: '17:45', n: '5교시 제2외국어/한문', d: '40분' },
+];
+const hm = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
+function renderTime() {
+  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
+  $('ttClock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+  const cur = TT.find(r => r.k !== 'sub' && now >= hm(r.s) && now < hm(r.e));
+  $('ttTitle').textContent = cur ? `지금은 ${cur.n}` : (now < hm('08:10') ? '시험 시작 전이에요' : now >= hm('17:45') ? '오늘 시험이 끝났어요' : '수능 시간표');
+  $('ttDesc').textContent = cur ? (cur.k === 'rest' ? '지금 의심 자리를 확인할 수 있어요.' : `${cur.e}까지 · 시험 중에는 들어가지 않아요.`) : '매년 거의 같아요. 쉬는 시간에만 자리를 확인해요.';
+  $('tt').innerHTML = TT.map(r => {
+    const on = now >= hm(r.s) && now < hm(r.e), past = now >= hm(r.e);
+    const cls = [r.k === 'sub' ? 'sub' : r.k === 'rest' ? 'rest' : '', on && r.k !== 'sub' ? 'now' : '', past ? 'done' : ''].join(' ');
+    const tag = r.k === 'rest' ? '<span class="tag t-good">확인 가능</span>' : on && r.k !== 'sub' ? '<span class="tag" style="background:rgba(255,255,255,.2);color:#fff">지금</span>' : '';
+    return `<li class="${cls}"><div class="tm">${r.s} ~ ${r.e}</div><div class="nm">${r.n}${r.d ? `<span>${r.d}</span>` : ''}</div>${tag}</li>`;
+  }).join('');
+}
+setInterval(() => { if (!$('timeView').classList.contains('hide')) renderTime(); }, 30000);
+
+function showTab(tab) {
+  ['watch', 'cal', 'time'].forEach(k => {
+    $('tab' + { watch: 'Watch', cal: 'Cal', time: 'Time' }[k]).classList.toggle('on', tab === k);
+    $(k + 'View').classList.toggle('hide', tab !== k);
+  });
+  if (tab === 'cal') renderCal();
+  if (tab === 'time') renderTime();
+}
+$('tabTime').onclick = () => showTab('time');
+$('tabWatch').onclick = () => showTab('watch');
+$('tabCal').onclick = () => { if (stage === 0) showTab('cal'); };
+
+startPrep();
+</script>
+</body>
+</html>
