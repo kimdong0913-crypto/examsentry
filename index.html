@@ -162,26 +162,6 @@ svg{display:block}
 .btn-line{height:60px;border-radius:16px;font-size:19px;font-weight:700;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);color:var(--ink);flex:1}
 .btn-line:disabled{opacity:.4}
 
-/* 보정 탭 */
-.cal{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1}
-.cal .num{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--primary);color:#fff;font-size:16px;font-weight:800;margin-right:10px}
-.cal h2{display:flex;align-items:center}
-.cal .help{color:var(--muted);font-size:17px;margin:-6px 0 14px}
-.pick{list-style:none;display:flex;flex-direction:column;gap:8px}
-.pick button{width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700;text-align:left}
-.pick button.on{background:var(--primary-soft);box-shadow:inset 0 0 0 2px var(--primary);color:var(--primary-deep)}
-.pick .rssi{margin-left:auto;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
-.zones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-.zones button{height:58px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line);font-size:18px;font-weight:700}
-.zones button.on{background:var(--ink);color:#fff;box-shadow:none}
-.zones button:disabled{opacity:.4}
-.rec{display:flex;gap:8px;margin-bottom:12px}
-.rec .btn{flex:1;height:60px;font-size:20px}
-.rec .stop{background:var(--red);color:#fff;box-shadow:none}
-.recnow{text-align:center;font-size:18px;color:var(--red-deep);font-weight:700;margin-bottom:10px}
-.points{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;min-height:34px}
-.calfoot{display:flex;gap:8px}
-
 /* 시트 */
 .dim{position:fixed;inset:0;background:rgba(20,28,50,.38);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:24px;z-index:30}
 .dim.show{display:flex}
@@ -206,19 +186,6 @@ svg{display:block}
 .sw.on::after{transform:translateX(24px)}
 .btn-ghost{width:100%;height:60px;border-radius:16px;margin-top:18px;font-size:19px;font-weight:700;color:var(--red-deep);background:var(--red-soft)}
 .btn-ghost.arm{background:var(--red);color:#fff}
-/* 시간표 */
-.tt{list-style:none;display:flex;flex-direction:column;gap:8px}
-.tt li{display:grid;grid-template-columns:170px 1fr auto;align-items:center;gap:16px;padding:14px 18px;border-radius:14px;background:var(--bg);box-shadow:inset 0 0 0 1px var(--line)}
-.tt .tm{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--muted)}
-.tt .nm{font-size:21px;font-weight:800;letter-spacing:-.02em}
-.tt .nm span{font-size:16px;font-weight:600;color:var(--muted);margin-left:8px}
-.tt li.sub{padding:8px 18px 8px 34px;background:transparent;box-shadow:none}
-.tt li.sub .nm{font-size:18px;font-weight:600;color:var(--muted)}
-.tt li.rest{background:var(--green-soft);box-shadow:none}
-.tt li.now{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(47,91,234,.25)}
-.tt li.now .tm,.tt li.now .nm span,.tt li.now .nm{color:#fff}
-.tt li.done{opacity:.5}
-@media (max-width:900px){.tt li{grid-template-columns:1fr auto}.tt .tm{grid-column:1/-1}}
 /* 노트북·태블릿: 화면 높이에 딱 맞게 고정 (페이지 스크롤 없음, 자리표가 남은 높이에 맞춰 줄어듦) */
 @media (min-width:901px){
   html,body{height:100%;overflow:hidden}
@@ -306,11 +273,6 @@ svg{display:block}
     </div>
     <div class="brand"><b>ExamSentry</b><span>감독관 · 모형 시험실</span></div>
     <div class="sp"></div>
-    <div class="seg" role="tablist">
-      <button class="on" id="tabWatch">감독</button>
-      <button id="tabCal">보정</button>
-      <button id="tabTime">시간표</button>
-    </div>
     <div class="chip" id="sensorChip"><span class="dot"></span><span id="sensorTxt">센서 4대 정상</span></div>
     <button class="iconbtn" id="gear" aria-label="설정">
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
@@ -362,47 +324,7 @@ svg{display:block}
     <button class="btn btn-main" id="next"></button>
   </div>
 
-  <!-- ───── 보정 탭 ───── -->
-  <div id="calView" class="hide" style="display:contents">
-    <section class="hero">
-      <div><h1>신호 지도 보충하기</h1><p>대회장에 오면 시험 전에 먼저 해요. 비콘을 자리에 놓고 기록해요.</p></div>
-      <div class="clock"><small>기록한 자리</small><b id="calCount">0</b></div>
-    </section>
-    <div class="cal">
-      <section class="card">
-        <h2 class="card-h" style="justify-content:flex-start"><span class="num">1</span>비콘 신호 고르기</h2>
-        <p class="help">가장 센 신호(보통 맨 위)가 비콘이에요. 한 번 고르면 계속 써요.</p>
-        <ul class="pick" id="pick"></ul>
-      </section>
-      <section class="card">
-        <h2 class="card-h" style="justify-content:flex-start"><span class="num">2</span>구역 고르고 기록</h2>
-        <p class="help">구역을 누르고 [기록 시작] → 손을 떼고 6초 이상 → [기록 끝]</p>
-        <div class="zones" id="zones"></div>
-        <div class="recnow hide" id="recnow"></div>
-        <div class="rec"><button class="btn btn-main" id="recStart">기록 시작</button><button class="btn stop hide" id="recStop">기록 끝</button></div>
-        <ul class="points" id="points"></ul>
-        <div class="calfoot">
-          <button class="btn-line" id="undo">마지막 지우기</button>
-          <button class="btn-line" id="apply" style="background:var(--ink);color:#fff;box-shadow:none">지도에 반영</button>
-        </div>
-      </section>
-    </div>
-  </div>
 </div>
-
-<!-- 시간표 (app 안으로 옮김) -->
-<template id="timeTpl">
-  <div id="timeView" class="hide" style="display:contents">
-    <section class="hero">
-      <div><h1 id="ttTitle">수능 시간표</h1><p id="ttDesc">매년 거의 같아요. 쉬는 시간에만 자리를 확인해요.</p></div>
-      <div class="clock"><small>지금 시각</small><b id="ttClock">--:--</b></div>
-    </section>
-    <section class="card fill">
-      <div class="card-h"><h2>시험 당일 순서</h2><small>2027학년도 기준</small></div>
-      <ul class="tt" id="tt"></ul>
-    </section>
-  </div>
-</template>
 
 <!-- 쉬는 시간 -->
 <div class="dim" id="breakDim">
@@ -535,7 +457,6 @@ function render() {
     $('facts').innerHTML = saved ? '<span class="tag t-good">시험 기록을 저장했어요</span>' : '';
   }
   $('app').classList.toggle('break', stage === 2);
-  $('tabCal').disabled = stage !== 0;
 
   // 자리표: 누적 열지도 + 상태
   const heat = {};
@@ -646,88 +567,8 @@ $('reset').onclick = () => {            // 실수 방지: 두 번 눌러야 동�
     return;
   }
   clearTimeout(armT); b.classList.remove('arm'); b.textContent = '처음부터 다시 하기';
-  $('setDim').classList.remove('show'); $('breakDim').classList.remove('show'); showTab('watch'); startPrep();
+  $('setDim').classList.remove('show'); $('breakDim').classList.remove('show'); startPrep();
 };
-
-/* ───── 보정 탭 (시험 전에만) ───── */
-const CAND = [
-  { id: 'b', name: '가장 센 신호', kind: '블루투스', rssi: -47 },
-  { id: 't', name: '감독관 태블릿', kind: 'Wi-Fi', rssi: -71 },
-  { id: 'h', name: '시연용 핫스팟', kind: 'Wi-Fi', rssi: -76 },
-];
-const CZONES = ['앞왼쪽', '앞오른쪽', '가운데', '뒤왼쪽', '뒤오른쪽', '복도'];
-let pickId = null, zone = null, recT = null, recS = 0, points = [];
-
-function renderCal() {
-  $('pick').innerHTML = CAND.map(c => `<li><button class="${pickId === c.id ? 'on' : ''}" data-id="${c.id}">${c.name}<span class="tag t-kind">${c.kind}</span><span class="rssi">${c.rssi} dBm</span></button></li>`).join('');
-  $('pick').querySelectorAll('button').forEach(b => b.onclick = () => { pickId = b.dataset.id; renderCal(); });
-  const rec = recT !== null;
-  $('zones').innerHTML = CZONES.map(z => `<button class="${zone === z ? 'on' : ''}" ${rec ? 'disabled' : ''}>${z}</button>`).join('');
-  $('zones').querySelectorAll('button').forEach((b, i) => b.onclick = () => { zone = CZONES[i]; renderCal(); });
-  $('recStart').classList.toggle('hide', rec);
-  $('recStart').disabled = !pickId || !zone;
-  $('recStart').textContent = !pickId ? '먼저 비콘을 고르세요' : !zone ? '구역을 고르세요' : `${zone} 기록 시작`;
-  $('recStop').classList.toggle('hide', !rec);
-  $('recStop').disabled = recS < 6;
-  $('recStop').textContent = recS < 6 ? `기록 중… ${6 - recS}초 더` : '기록 끝';
-  $('recnow').classList.toggle('hide', !rec);
-  $('recnow').textContent = `● ${zone} 기록 중 · ${recS}초 · 기기에서 손을 떼 주세요`;
-  $('points').innerHTML = points.length ? points.map(p => `<li class="tag t-info">${p.z} · ${p.s}초</li>`).join('') : '<li class="tag t-ok">아직 기록한 자리가 없어요</li>';
-  $('calCount').textContent = points.length;
-  $('undo').disabled = !points.length || rec;
-  $('apply').disabled = !points.length || rec;
-}
-$('recStart').onclick = () => { recS = 0; recT = setInterval(() => { recS++; renderCal(); }, 1000); renderCal(); };
-$('recStop').onclick = () => { clearInterval(recT); recT = null; points.push({ z: zone, s: recS }); renderCal(); };
-$('undo').onclick = () => { points.pop(); renderCal(); };
-$('apply').onclick = () => { toast(`신호 지도에 ${points.length}곳을 반영했어요`); points = []; renderCal(); };
-
-/* ───── 수능 시간표 (2027학년도 기준, 매년 거의 같음) ───── */
-$('app').appendChild($('timeTpl').content);
-const TT = [
-  { s: '08:10', e: '08:40', n: '입실 완료', d: '08:10까지 입실', k: 'prep' },
-  { s: '08:40', e: '10:00', n: '1교시 국어', d: '80분' },
-  { s: '10:00', e: '10:30', n: '쉬는 시간', k: 'rest' },
-  { s: '10:30', e: '12:10', n: '2교시 수학', d: '100분' },
-  { s: '12:10', e: '13:10', n: '점심시간', k: 'rest' },
-  { s: '13:10', e: '14:20', n: '3교시 영어', d: '70분' },
-  { s: '14:20', e: '14:50', n: '쉬는 시간', k: 'rest' },
-  { s: '14:50', e: '16:37', n: '4교시 한국사·탐구', d: '' },
-  { s: '14:50', e: '15:20', n: '한국사', d: '30분', k: 'sub' },
-  { s: '15:20', e: '15:35', n: '문제지 회수·탐구 문제지 배부', k: 'sub' },
-  { s: '15:35', e: '16:05', n: '탐구 1선택', d: '30분', k: 'sub' },
-  { s: '16:05', e: '16:07', n: '1선택 문제지 회수', k: 'sub' },
-  { s: '16:07', e: '16:37', n: '탐구 2선택', d: '30분', k: 'sub' },
-  { s: '16:37', e: '17:05', n: '쉬는 시간', k: 'rest' },
-  { s: '17:05', e: '17:45', n: '5교시 제2외국어/한문', d: '40분' },
-];
-const hm = x => { const [h, m] = x.split(':').map(Number); return h * 60 + m; };
-function renderTime() {
-  const d = new Date(), now = d.getHours() * 60 + d.getMinutes();
-  $('ttClock').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  const cur = TT.find(r => r.k !== 'sub' && now >= hm(r.s) && now < hm(r.e));
-  $('ttTitle').textContent = cur ? `지금은 ${cur.n}` : (now < hm('08:10') ? '시험 시작 전이에요' : now >= hm('17:45') ? '오늘 시험이 끝났어요' : '수능 시간표');
-  $('ttDesc').textContent = cur ? (cur.k === 'rest' ? '지금 의심 자리를 확인할 수 있어요.' : `${cur.e}까지 · 시험 중에는 들어가지 않아요.`) : '매년 거의 같아요. 쉬는 시간에만 자리를 확인해요.';
-  $('tt').innerHTML = TT.map(r => {
-    const on = now >= hm(r.s) && now < hm(r.e), past = now >= hm(r.e);
-    const cls = [r.k === 'sub' ? 'sub' : r.k === 'rest' ? 'rest' : '', on && r.k !== 'sub' ? 'now' : '', past ? 'done' : ''].join(' ');
-    const tag = r.k === 'rest' ? '<span class="tag t-good">확인 가능</span>' : on && r.k !== 'sub' ? '<span class="tag" style="background:rgba(255,255,255,.2);color:#fff">지금</span>' : '';
-    return `<li class="${cls}"><div class="tm">${r.s} ~ ${r.e}</div><div class="nm">${r.n}${r.d ? `<span>${r.d}</span>` : ''}</div>${tag}</li>`;
-  }).join('');
-}
-setInterval(() => { if (!$('timeView').classList.contains('hide')) renderTime(); }, 30000);
-
-function showTab(tab) {
-  ['watch', 'cal', 'time'].forEach(k => {
-    $('tab' + { watch: 'Watch', cal: 'Cal', time: 'Time' }[k]).classList.toggle('on', tab === k);
-    $(k + 'View').classList.toggle('hide', tab !== k);
-  });
-  if (tab === 'cal') renderCal();
-  if (tab === 'time') renderTime();
-}
-$('tabTime').onclick = () => showTab('time');
-$('tabWatch').onclick = () => showTab('watch');
-$('tabCal').onclick = () => { if (stage === 0) showTab('cal'); };
 
 startPrep();
 </script>
